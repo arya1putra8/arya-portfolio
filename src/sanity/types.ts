@@ -33,10 +33,10 @@ export type SanityWork = {
   date: string | null;
   coverImage: SanityImage | null;
   description: string | null;
+  videoUrl: string | null;
   category: SanityCategorySummary | null;
 };
 
 export type SanityWorkDetail = SanityWork & {
   gallery: SanityGalleryImage[] | null;
-  videoUrl: string | null;
 };

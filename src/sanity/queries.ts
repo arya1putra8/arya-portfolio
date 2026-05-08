@@ -42,6 +42,7 @@ export const worksByCategoryQuery = defineQuery(`
     date,
     coverImage,
     description,
+    videoUrl,
     "category": category->{title, mediaType, "slug": slug.current}
   }
 `)

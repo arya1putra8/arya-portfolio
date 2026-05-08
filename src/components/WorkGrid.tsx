@@ -12,8 +12,8 @@ export type WorkCardData = {
   slug: string;
   client?: string | null;
   imageUrl: string;
+  videoUrl?: string | null;
   category: { title: string; slug: string; mediaType: "photo" | "video" } | null;
-  isDemo?: boolean;
 };
 
 export function WorkGrid({ works }: { works: WorkCardData[] }) {
@@ -67,13 +67,8 @@ function WorkCard({
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-terracotta/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         {isVideo ? (
-          <span className="absolute right-3 top-3 rounded-full bg-cream px-2.5 py-1 text-xs font-medium text-terracotta">
+          <span className="absolute right-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-secondary">
             Video
-          </span>
-        ) : null}
-        {work.isDemo ? (
-          <span className="absolute left-3 top-3 rounded-full bg-cream/20 px-2.5 py-1 text-[10px] uppercase tracking-widest text-cream backdrop-blur">
-            Demo
           </span>
         ) : null}
       </div>
@@ -94,18 +89,6 @@ function WorkCard({
       </div>
     </>
   );
-
-  if (work.isDemo) {
-    return (
-      <button
-        type="button"
-        onClick={onOpen}
-        className="group block w-full text-left"
-      >
-        {inner}
-      </button>
-    );
-  }
 
   return (
     <Link

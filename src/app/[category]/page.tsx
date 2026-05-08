@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { DEMO_WORKS } from "@/lib/demo-works";
 import { sanityFetch } from "@/sanity/fetch";
 import { urlFor } from "@/sanity/image";
 import {
@@ -75,28 +74,23 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const works: WorkCardData[] =
-    sanityWorks && sanityWorks.length > 0
-      ? sanityWorks.map((w) => ({
-          _id: w._id,
-          title: w.title ?? "",
-          slug: w.slug ?? "",
-          client: w.client ?? null,
-          imageUrl: w.coverImage
-            ? urlFor(w.coverImage).width(800).height(1000).fit("crop").url()
-            : "",
-          category: w.category
-            ? {
-                title: w.category.title ?? "",
-                slug: w.category.slug ?? "",
-                mediaType: w.category.mediaType ?? "photo",
-              }
-            : null,
-        }))
-      : DEMO_WORKS.filter((w) => w.category.slug === slug).map((w) => ({
-          ...w,
-          isDemo: true,
-        }));
+  const works: WorkCardData[] = (sanityWorks ?? []).map((w) => ({
+    _id: w._id,
+    title: w.title ?? "",
+    slug: w.slug ?? "",
+    client: w.client ?? null,
+    imageUrl: w.coverImage
+      ? urlFor(w.coverImage).width(800).height(1000).fit("crop").url()
+      : "",
+    videoUrl: w.videoUrl ?? null,
+    category: w.category
+      ? {
+          title: w.category.title ?? "",
+          slug: w.category.slug ?? "",
+          mediaType: w.category.mediaType ?? "photo",
+        }
+      : null,
+  }));
 
   return (
     <>

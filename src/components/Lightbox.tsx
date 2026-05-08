@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { VideoPlayer } from "./VideoPlayer";
 import type { WorkCardData } from "./WorkGrid";
 
 export function Lightbox({
@@ -101,7 +102,13 @@ export function Lightbox({
             className="flex flex-1 flex-col items-center justify-center px-4 py-16 sm:px-20 sm:py-12"
             onClick={(e) => e.stopPropagation()}
           >
-            <LightboxImage src={work.imageUrl} alt={work.title} />
+            {work.category?.mediaType === "video" && work.videoUrl ? (
+              <div className="w-full max-w-5xl">
+                <VideoPlayer url={work.videoUrl} />
+              </div>
+            ) : (
+              <LightboxImage src={work.imageUrl} alt={work.title} />
+            )}
 
             <div className="mt-6 w-full max-w-4xl text-cream">
               <div className="flex items-baseline justify-between gap-4">
@@ -122,15 +129,13 @@ export function Lightbox({
                 ) : null}
               </div>
 
-              {!work.isDemo ? (
-                <Link
-                  href={`/work/${work.slug}`}
-                  className="mt-3 inline-flex items-center gap-2 text-sm text-cream/80 underline-offset-4 transition-colors hover:text-cream hover:underline"
-                  onClick={onClose}
-                >
-                  View full project →
-                </Link>
-              ) : null}
+              <Link
+                href={`/work/${work.slug}`}
+                className="mt-3 inline-flex items-center gap-2 text-sm text-cream/80 underline-offset-4 transition-colors hover:text-cream hover:underline"
+                onClick={onClose}
+              >
+                View full project →
+              </Link>
             </div>
 
             <p className="mt-4 text-xs text-cream/50">
