@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { DEMO_WORKS } from "@/lib/demo-works";
@@ -16,6 +17,40 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { WorkGrid, type WorkCardData } from "@/components/WorkGrid";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}): Promise<Metadata> {
+  const { category: slug } = await params;
+  const category = await sanityFetch<SanityCategory | null>(
+    categoryBySlugQuery,
+    { slug },
+  ).catch(() => null);
+
+  if (!category) {
+    return { title: "Not found" };
+  }
+
+  const title = category.title ?? slug;
+  const description =
+    category.description ??
+    `${title} ${category.mediaType === "video" ? "videography" : "photography"} by Arya Putra Manggala.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+    },
+    twitter: {
+      title,
+      description,
+    },
+  };
+}
 
 export async function generateStaticParams() {
   const categories = await sanityFetch<SanityCategory[]>(allCategoriesQuery);

@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const PHOTO_CATEGORIES = [
   { label: "Product", slug: "photo-product" },
@@ -17,8 +21,26 @@ const VIDEO_CATEGORIES = [
 ];
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-primary/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full bg-primary">
       <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between px-4 sm:px-6 lg:px-10">
         <Link href="/" className="flex items-center gap-3">
           <span className="relative block h-12 w-12 overflow-hidden rounded-full bg-secondary/10">
@@ -40,7 +62,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 font-sans text-sm font-bold tracking-[0.18em] text-ink md:flex">
+        <nav className="hidden items-center gap-8 font-sans text-sm font-bold tracking-[0.18em] text-ink lg:flex">
           <Link href="/#about" className="transition-opacity hover:opacity-60">
             ABOUTME!
           </Link>
@@ -60,7 +82,36 @@ export function SiteHeader() {
             CV DOWNLOAD
           </Link>
         </nav>
+
+        <button
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="relative z-50 flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
+        >
+          <span
+            className={
+              "block h-[2px] w-6 bg-ink transition-transform duration-300 " +
+              (open ? "translate-y-[7px] rotate-45" : "")
+            }
+          />
+          <span
+            className={
+              "block h-[2px] w-6 bg-ink transition-opacity duration-300 " +
+              (open ? "opacity-0" : "opacity-100")
+            }
+          />
+          <span
+            className={
+              "block h-[2px] w-6 bg-ink transition-transform duration-300 " +
+              (open ? "-translate-y-[7px] -rotate-45" : "")
+            }
+          />
+        </button>
       </div>
+
+      <MobileMenu open={open} onClose={() => setOpen(false)} />
     </header>
   );
 }
@@ -94,6 +145,85 @@ function NavDropdown({
           ))}
         </ul>
       </div>
+    </div>
+  );
+}
+
+function MobileMenu({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className={
+        "fixed bottom-0 left-0 right-0 top-20 z-40 flex flex-col overflow-y-auto bg-primary px-6 pb-12 pt-8 transition-all duration-300 lg:hidden " +
+        (open
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0")
+      }
+      aria-hidden={!open}
+    >
+      <nav className="flex flex-col gap-8 font-sans text-base font-bold tracking-[0.18em] text-ink">
+        <Link
+          href="/#about"
+          onClick={onClose}
+          className="transition-opacity hover:opacity-60"
+        >
+          ABOUTME!
+        </Link>
+
+        <MobileSection label="PHOTOGRAPHY" items={PHOTO_CATEGORIES} onClose={onClose} />
+        <MobileSection label="VIDEOGRAPHY" items={VIDEO_CATEGORIES} onClose={onClose} />
+
+        <Link
+          href="/contact"
+          onClick={onClose}
+          className="transition-opacity hover:opacity-60"
+        >
+          CONTACT
+        </Link>
+        <Link
+          href="https://canva.link/PORTOFOLIOARYA"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onClose}
+          className="transition-opacity hover:opacity-60"
+        >
+          CV DOWNLOAD
+        </Link>
+      </nav>
+    </div>
+  );
+}
+
+function MobileSection({
+  label,
+  items,
+  onClose,
+}: {
+  label: string;
+  items: { label: string; slug: string }[];
+  onClose: () => void;
+}) {
+  return (
+    <div>
+      <p className="text-base">{label}</p>
+      <ul className="mt-3 space-y-2 pl-4">
+        {items.map((item) => (
+          <li key={item.slug}>
+            <Link
+              href={`/${item.slug}`}
+              onClick={onClose}
+              className="block text-xs font-bold tracking-[0.15em] text-ink/70 transition-colors hover:text-secondary"
+            >
+              {item.label.toUpperCase()}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

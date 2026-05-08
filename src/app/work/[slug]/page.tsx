@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +15,47 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { VideoPlayer } from "@/components/VideoPlayer";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const work = await sanityFetch<SanityWorkDetail | null>(workBySlugQuery, {
+    slug,
+  }).catch(() => null);
+
+  if (!work) {
+    return { title: "Not found" };
+  }
+
+  const title = work.title ?? slug;
+  const description =
+    work.description ??
+    `${title}${work.client ? ` for ${work.client}` : ""} — ${
+      work.category?.mediaType === "video" ? "videography" : "photography"
+    } by Arya Putra Manggala.`;
+
+  const ogImage = work.coverImage
+    ? urlFor(work.coverImage).width(1200).height(630).fit("crop").url()
+    : undefined;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined,
+    },
+    twitter: {
+      title,
+      description,
+      images: ogImage ? [ogImage] : undefined,
+    },
+  };
+}
 
 export default async function WorkDetailPage({
   params,
